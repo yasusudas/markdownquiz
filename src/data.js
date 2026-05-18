@@ -86,13 +86,31 @@ export const QUESTIONS = [
   check: (s) => /^\s*(\*memo\*|_memo_)\s*$/.test(s)
 },
 {
+  id: "bold-italic",
+  label: "太字イタリック",
+  prompt: "太字かつイタリックの表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "boldItalic", text: "重要" },
+  hint: "アスタリスク3つで囲みます。",
+  answer: "***重要***",
+  check: (s) => /^\s*(\*\*\*重要\*\*\*|___重要___)\s*$/.test(s)
+},
+{
+  id: "nested-bold-italic",
+  label: "太字内イタリック",
+  prompt: "太字の中にイタリックを含む表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "nestedBoldItalic", before: "これは", em: "非常に", after: "重要です" },
+  hint: "外側を ** **、内側を _ _ で囲みます。",
+  answer: "**これは _非常に_ 重要です**",
+  check: (s) => /^\s*\*\*これは\s+[_*]非常に[_*]\s+重要です\*\*\s*$/.test(s)
+},
+{
   id: "strike",
   label: "取り消し線",
   prompt: "取り消し線の表示になるよう、Markdownを書いてください。",
   targetRender: { tag: "strike", text: "古い情報" },
   hint: "チルダ2つ ~~ で囲みます。",
   answer: "~~古い情報~~",
-  check: (s) => /^\s*~~古い情報~~\s*$/.test(s)
+  check: (s) => /^\s*(~~古い情報~~|~古い情報~)\s*$/.test(s)
 },
 {
   id: "underline",
@@ -101,7 +119,25 @@ export const QUESTIONS = [
   targetRender: { tag: "underline", text: "下線" },
   hint: "<u> と </u> で囲みます。",
   answer: "<u>下線</u>",
-  check: (s) => /^\s*<u>下線<\/u>\s*$/i.test(s)
+  check: (s) => /^\s*(<u>下線<\/u>|<ins>下線<\/ins>)\s*$/i.test(s)
+},
+{
+  id: "subscript",
+  label: "下付き文字",
+  prompt: "下付き文字の表示になるよう、HTMLタグを書いてください。",
+  targetRender: { tag: "sub", before: "H", text: "2", after: "O" },
+  hint: "<sub> と </sub> で囲みます。",
+  answer: "H<sub>2</sub>O",
+  check: (s) => /^\s*H<sub>2<\/sub>O\s*$/i.test(s)
+},
+{
+  id: "superscript",
+  label: "上付き文字",
+  prompt: "上付き文字の表示になるよう、HTMLタグを書いてください。",
+  targetRender: { tag: "sup", before: "x", text: "2", after: "" },
+  hint: "<sup> と </sup> で囲みます。",
+  answer: "x<sup>2</sup>",
+  check: (s) => /^\s*x<sup>2<\/sup>\s*$/i.test(s)
 },
 {
   id: "code",
@@ -120,6 +156,24 @@ export const QUESTIONS = [
   hint: "色コードをバッククォートで囲みます。",
   answer: "`#ffce44`",
   check: (s) => /^\s*`#ffce44`\s*$/.test(s)
+},
+{
+  id: "rgb-color-code",
+  label: "RGBカラーコード",
+  prompt: "RGBカラーのコードスパン表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "code", text: "rgb(9, 105, 218)" },
+  hint: "rgb(...) をバッククォートで囲みます。",
+  answer: "`rgb(9, 105, 218)`",
+  check: (s) => /^\s*`rgb\(9,\s*105,\s*218\)`\s*$/.test(s)
+},
+{
+  id: "hsl-color-code",
+  label: "HSLカラーコード",
+  prompt: "HSLカラーのコードスパン表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "code", text: "hsl(212, 92%, 45%)" },
+  hint: "hsl(...) をバッククォートで囲みます。",
+  answer: "`hsl(212, 92%, 45%)`",
+  check: (s) => /^\s*`hsl\(212,\s*92%,\s*45%\)`\s*$/.test(s)
 },
 {
   id: "code-backtick",
@@ -203,6 +257,33 @@ export const QUESTIONS = [
   check: (s) => /^\s*https:\/\/example\.com\/?\s*$/.test(s)
 },
 {
+  id: "relative-link",
+  label: "相対リンク",
+  prompt: "リポジトリ内ファイルへの相対リンク表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "link", text: "ガイド", url: "docs/guide.md" },
+  hint: "URL部分に docs/guide.md のような相対パスを書きます。",
+  answer: "[ガイド](docs/guide.md)",
+  check: (s) => /^\s*\[ガイド\]\(docs\/guide\.md\)\s*$/.test(s)
+},
+{
+  id: "section-link",
+  label: "セクションリンク",
+  prompt: "見出しアンカーへのリンク表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "link", text: "設定へ", url: "#settings" },
+  hint: "URL部分に #settings のようなフラグメントを書きます。",
+  answer: "[設定へ](#settings)",
+  check: (s) => /^\s*\[設定へ\]\(#settings\)\s*$/.test(s)
+},
+{
+  id: "custom-anchor",
+  label: "カスタムアンカー",
+  prompt: "カスタムアンカーの表示になるよう、HTMLアンカータグを書いてください。",
+  targetRender: { tag: "anchor", name: "my-custom-anchor-point" },
+  hint: "<a name=\"...\"></a> を使います。",
+  answer: "<a name=\"my-custom-anchor-point\"></a>",
+  check: (s) => /^\s*<a\s+name=["']my-custom-anchor-point["']\s*><\/a>\s*$/i.test(s)
+},
+{
   id: "image",
   label: "画像",
   prompt: "画像の表示になるよう、Markdownを書いてください。",
@@ -228,6 +309,15 @@ export const QUESTIONS = [
   hint: "<img width=\"数値\" alt=\"...\" src=\"...\"> を使います。",
   answer: "<img width=\"120\" alt=\"ロゴ\" src=\"logo.png\">",
   check: (s) => /^\s*<img\s+width=["']120["']\s+alt=["']ロゴ["']\s+src=["']logo\.png["']\s*\/?>\s*$/i.test(s)
+},
+{
+  id: "picture",
+  label: "Picture要素",
+  prompt: "picture要素による画像表示になるよう、HTMLを書いてください。",
+  targetRender: { tag: "picture", alt: "レスポンシブ画像" },
+  hint: "<picture> の中に <source> と <img> を書きます。",
+  answer: "<picture>\n<source srcset=\"image.webp\" type=\"image/webp\">\n<img src=\"image.png\" alt=\"レスポンシブ画像\">\n</picture>",
+  check: (s) => /^\s*<picture>\s*\n<source\s+srcset=["']image\.webp["']\s+type=["']image\/webp["']\s*>\s*\n<img\s+src=["']image\.png["']\s+alt=["']レスポンシブ画像["']\s*>\s*\n<\/picture>\s*$/i.test(s)
 },
 {
   id: "quote",
@@ -306,9 +396,9 @@ export const QUESTIONS = [
   label: "改行",
   prompt: "段落内改行の表示になるよう、Markdownを書いてください。",
   targetRender: { tag: "lineBreak", lines: ["1行目", "2行目"] },
-  hint: "行末に半角スペース2つ、または <br> を使います。",
+  hint: "行末に半角スペース2つ、バックスラッシュ、または <br> を使います。",
   answer: "1行目  \n2行目",
-  check: (s) => /^\s*1行目 {2}\n2行目\s*$/.test(s) || /^\s*1行目\s*<br\s*\/?>\s*\n?2行目\s*$/i.test(s)
+  check: (s) => /^\s*1行目 {2}\n2行目\s*$/.test(s) || /^\s*1行目\\\n2行目\s*$/.test(s) || /^\s*1行目\s*<br\s*\/?>\s*\n?2行目\s*$/i.test(s)
 },
 {
   id: "table",
@@ -374,6 +464,51 @@ export const QUESTIONS = [
   check: (s) => /^\s*:::note\s+warn\s*\n注意してください\s*\n:::\s*$/.test(s)
 },
 {
+  id: "github-alert",
+  label: "GitHub Alert",
+  prompt: "GitHub AlertのNOTE表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "note", tone: "note", text: "知っておくと便利です" },
+  hint: "引用ブロックの先頭に [!NOTE] を書きます。",
+  answer: "> [!NOTE]\n> 知っておくと便利です",
+  check: (s) => /^\s*>\s*\[!NOTE\]\s*\n>\s*知っておくと便利です\s*$/.test(s)
+},
+{
+  id: "github-warning",
+  label: "GitHub Warning",
+  prompt: "GitHub AlertのWARNING表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "note", tone: "warning", text: "注意してください" },
+  hint: "引用ブロックの先頭に [!WARNING] を書きます。",
+  answer: "> [!WARNING]\n> 注意してください",
+  check: (s) => /^\s*>\s*\[!WARNING\]\s*\n>\s*注意してください\s*$/.test(s)
+},
+{
+  id: "github-tip",
+  label: "GitHub Tip",
+  prompt: "GitHub AlertのTIP表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "note", tone: "tip", text: "より簡単に進めるヒントです" },
+  hint: "引用ブロックの先頭に [!TIP] を書きます。",
+  answer: "> [!TIP]\n> より簡単に進めるヒントです",
+  check: (s) => /^\s*>\s*\[!TIP\]\s*\n>\s*より簡単に進めるヒントです\s*$/.test(s)
+},
+{
+  id: "github-important",
+  label: "GitHub Important",
+  prompt: "GitHub AlertのIMPORTANT表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "note", tone: "important", text: "重要な情報です" },
+  hint: "引用ブロックの先頭に [!IMPORTANT] を書きます。",
+  answer: "> [!IMPORTANT]\n> 重要な情報です",
+  check: (s) => /^\s*>\s*\[!IMPORTANT\]\s*\n>\s*重要な情報です\s*$/.test(s)
+},
+{
+  id: "github-caution",
+  label: "GitHub Caution",
+  prompt: "GitHub AlertのCAUTION表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "note", tone: "caution", text: "リスクがあります" },
+  hint: "引用ブロックの先頭に [!CAUTION] を書きます。",
+  answer: "> [!CAUTION]\n> リスクがあります",
+  check: (s) => /^\s*>\s*\[!CAUTION\]\s*\n>\s*リスクがあります\s*$/.test(s)
+},
+{
   id: "math-inline",
   label: "インライン数式",
   prompt: "インライン数式の表示になるよう、Markdownを書いてください。",
@@ -422,10 +557,37 @@ export const QUESTIONS = [
   id: "emoji",
   label: "絵文字",
   prompt: "絵文字の表示になるよう、Markdownを書いてください。",
-  targetRender: { tag: "emoji", text: "いいね", emoji: "👍" },
-  hint: ":smile: や :+1: のようにコロンで囲みます。",
-  answer: "いいね :+1:",
-  check: (s) => /^\s*いいね\s+(:\+1:|:thumbsup:)\s*$/.test(s)
+  targetRender: { tag: "emoji", text: "レビューOK", emoji: "🚢" },
+  hint: ":+1: や :shipit: のようにコロンで囲みます。",
+  answer: "レビューOK :shipit:",
+  check: (s) => /^\s*レビューOK\s+:shipit:\s*$/.test(s)
+},
+{
+  id: "mention",
+  label: "メンション",
+  prompt: "GitHubのメンション表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "mention", text: "@github/support" },
+  hint: "@ユーザー名 または @org/team の形で書きます。",
+  answer: "@github/support",
+  check: (s) => /^\s*@github\/support\s*$/.test(s)
+},
+{
+  id: "issue-reference",
+  label: "Issue参照",
+  prompt: "Issue番号参照の表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "issue", text: "#739" },
+  hint: "# の後に番号を書きます。",
+  answer: "#739",
+  check: (s) => /^\s*#739\s*$/.test(s)
+},
+{
+  id: "task-escaped-paren",
+  label: "括弧始まりタスク",
+  prompt: "括弧で始まる未完了タスクの表示になるよう、Markdownを書いてください。",
+  targetRender: { tag: "task", items: [["(Optional) followup", false]] },
+  hint: "タスク文が括弧で始まる場合は \\( のようにエスケープします。",
+  answer: "- [ ] \\(Optional) followup",
+  check: (s) => /^\s*-\s+\[ \]\s+\\\(Optional\)\s+followup\s*$/.test(s)
 },
 {
   id: "escape",
@@ -467,10 +629,18 @@ export const DICT = [
 { cat: "段落", syntax: "通常の文章です。", render: { tag: "paragraph", text: "通常の文章です。" } },
 { cat: "強調", syntax: "**太字**", render: { tag: "bold", text: "太字" } },
 { cat: "強調", syntax: "*イタリック*", render: { tag: "italic", text: "イタリック" } },
+{ cat: "強調", syntax: "***太字イタリック***", render: { tag: "boldItalic", text: "太字イタリック" } },
+{ cat: "強調", syntax: "**これは _非常に_ 重要です**", render: { tag: "nestedBoldItalic", before: "これは", em: "非常に", after: "重要です" } },
 { cat: "強調", syntax: "~~取り消し線~~", render: { tag: "strike", text: "取り消し線" } },
+{ cat: "強調", syntax: "~取り消し線~", render: { tag: "strike", text: "取り消し線" } },
 { cat: "強調", syntax: "<u>下線</u>", render: { tag: "underline", text: "下線" } },
+{ cat: "強調", syntax: "<ins>下線</ins>", render: { tag: "underline", text: "下線" } },
+{ cat: "HTML", syntax: "H<sub>2</sub>O", render: { tag: "sub", before: "H", text: "2", after: "O" } },
+{ cat: "HTML", syntax: "x<sup>2</sup>", render: { tag: "sup", before: "x", text: "2", after: "" } },
 { cat: "コード", syntax: "`inline code`", render: { tag: "code", text: "inline code" } },
 { cat: "コード", syntax: "`#ffce44`", render: { tag: "code", text: "#ffce44" } },
+{ cat: "コード", syntax: "`rgb(9, 105, 218)`", render: { tag: "code", text: "rgb(9, 105, 218)" } },
+{ cat: "コード", syntax: "`hsl(212, 92%, 45%)`", render: { tag: "code", text: "hsl(212, 92%, 45%)" } },
 { cat: "コード", syntax: "`` `backtick` ``", render: { tag: "code", text: "`backtick`" } },
 { cat: "コード", syntax: "```js\\nconsole.log('Hi');\\n```", render: { tag: "block", text: "console.log('Hi');", lang: "js" } },
 { cat: "コード", syntax: "```js:app.js\\nconsole.log('Hi');\\n```", render: { tag: "block", text: "console.log('Hi');", lang: "js", file: "app.js" } },
@@ -480,17 +650,23 @@ export const DICT = [
 { cat: "リンク", syntax: "[Qiita](https://qiita.com \"Qiita Home\")", render: { tag: "link", text: "Qiita", url: "https://qiita.com", title: "Qiita Home" } },
 { cat: "リンク", syntax: "[公式][site]\\n\\n[site]: https://example.com", render: { tag: "link", text: "公式", url: "https://example.com" } },
 { cat: "リンク", syntax: "https://example.com", render: { tag: "linkCard", url: "https://example.com" } },
+{ cat: "リンク", syntax: "[ガイド](docs/guide.md)", render: { tag: "link", text: "ガイド", url: "docs/guide.md" } },
+{ cat: "リンク", syntax: "[設定へ](#settings)", render: { tag: "link", text: "設定へ", url: "#settings" } },
+{ cat: "リンク", syntax: "<a name=\"my-custom-anchor-point\"></a>", render: { tag: "anchor", name: "my-custom-anchor-point" } },
 { cat: "画像", syntax: "![alt](image.png)", render: { tag: "image", alt: "alt" } },
 { cat: "画像", syntax: "![alt](image.png \"title\")", render: { tag: "image", alt: "alt", title: "title" } },
 { cat: "画像", syntax: "<img width=\"120\" alt=\"alt\" src=\"image.png\">", render: { tag: "image", alt: "alt", width: 120 } },
+{ cat: "画像", syntax: "<picture>\\n<source srcset=\"image.webp\" type=\"image/webp\">\\n<img src=\"image.png\" alt=\"responsive\">\\n</picture>", render: { tag: "picture", alt: "responsive" } },
 { cat: "リスト", syntax: "- 項目A\\n- 項目B", render: { tag: "ul", items: ["項目A", "項目B"] } },
 { cat: "リスト", syntax: "- 親\\n  - 子", render: { tag: "ul", items: ["親", ["子"]] } },
 { cat: "リスト", syntax: "1. 一つ目\\n1. 二つ目", render: { tag: "ol", items: ["一つ目", "二つ目"] } },
 { cat: "リスト", syntax: "- [ ] 未完了\\n- [x] 完了", render: { tag: "task", items: [["未完了", false], ["完了", true]] } },
+{ cat: "リスト", syntax: "- [ ] \\\\(Optional) followup", render: { tag: "task", items: [["(Optional) followup", false]] } },
 { cat: "引用", syntax: "> 引用文です", render: { tag: "quote", text: "引用文です" } },
 { cat: "引用", syntax: ">> 二重引用です", render: { tag: "quote", text: "二重引用です", depth: 2 } },
 { cat: "水平線", syntax: "---", render: { tag: "hr" } },
 { cat: "改行", syntax: "1行目  \\n2行目", render: { tag: "lineBreak", lines: ["1行目", "2行目"] } },
+{ cat: "改行", syntax: "1行目\\\\\\n2行目", render: { tag: "lineBreak", lines: ["1行目", "2行目"] } },
 { cat: "テーブル", syntax: "| A | B |\\n| - | - |\\n| 1 | 2 |", render: { tag: "table", headers: ["A", "B"], rows: [["1", "2"]] } },
 { cat: "テーブル", syntax: "| 左 | 中央 | 右 |\\n| :-- | :-: | --: |\\n| A | B | C |", render: { tag: "table", headers: ["左", "中央", "右"], rows: [["A", "B", "C"]], align: ["left", "center", "right"] } },
 { cat: "テーブル", syntax: "<table>\\n<tr><th>名前</th><th>説明</th></tr>\\n<tr><td>table</td><td>テーブル</td></tr>\\n</table>", render: { tag: "htmlTable", headers: ["名前", "説明"], rows: [["table", "テーブル"]] } },
@@ -500,6 +676,11 @@ export const DICT = [
 { cat: "HTML", syntax: "<details>\\n<summary>タイトル</summary>\\n\\n内容\\n</details>", render: { tag: "details", title: "タイトル", text: "内容" } },
 { cat: "HTML", syntax: "<dl>\\n<dt>リンゴ</dt>\\n<dd>赤いフルーツ</dd>\\n</dl>", render: { tag: "description", term: "リンゴ", desc: "赤いフルーツ" } },
 { cat: "注記", syntax: ":::note warn\\n注意してください\\n:::", render: { tag: "note", tone: "warn", text: "注意してください" } },
+{ cat: "Alerts", syntax: "> [!NOTE]\\n> 知っておくと便利です", render: { tag: "note", tone: "note", text: "知っておくと便利です" } },
+{ cat: "Alerts", syntax: "> [!TIP]\\n> より簡単に進めるヒントです", render: { tag: "note", tone: "tip", text: "より簡単に進めるヒントです" } },
+{ cat: "Alerts", syntax: "> [!IMPORTANT]\\n> 重要な情報です", render: { tag: "note", tone: "important", text: "重要な情報です" } },
+{ cat: "Alerts", syntax: "> [!WARNING]\\n> 注意してください", render: { tag: "note", tone: "warning", text: "注意してください" } },
+{ cat: "Alerts", syntax: "> [!CAUTION]\\n> リスクがあります", render: { tag: "note", tone: "caution", text: "リスクがあります" } },
 { cat: "数式", syntax: "$E = mc^2$", render: { tag: "mathInline", text: "E = mc^2" } },
 { cat: "数式", syntax: "$`E = mc^2`$", render: { tag: "mathInline", text: "E = mc^2" } },
 { cat: "数式", syntax: "$$\\nx^2 + y^2 = 1\\n$$", render: { tag: "mathBlock", text: "x^2 + y^2 = 1" } },
@@ -507,5 +688,8 @@ export const DICT = [
 { cat: "図表", syntax: "```plantuml\\nAlice -> Bob: Hello\\n```", render: { tag: "diagram", kind: "plantuml", text: "Alice -> Bob: Hello" } },
 { cat: "図表", syntax: "@startuml\\nAlice -> Bob: Hello\\n@enduml", render: { tag: "diagram", kind: "plantuml", text: "@startuml\nAlice -> Bob: Hello\n@enduml" } },
 { cat: "絵文字", syntax: "いいね :+1:", render: { tag: "emoji", text: "いいね", emoji: "👍" } },
+{ cat: "絵文字", syntax: "レビューOK :shipit:", render: { tag: "emoji", text: "レビューOK", emoji: "🚢" } },
+{ cat: "GitHub", syntax: "@github/support", render: { tag: "mention", text: "@github/support" } },
+{ cat: "GitHub", syntax: "#739", render: { tag: "issue", text: "#739" } },
 { cat: "エスケープ", syntax: "\\\\*not italic\\\\*", render: { tag: "esc", text: "*not italic*" } },
 { cat: "コメント", syntax: "見える<!--隠す-->文章", render: { tag: "comment", text: "見える文章" } }];

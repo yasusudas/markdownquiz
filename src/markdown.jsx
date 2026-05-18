@@ -16,7 +16,8 @@ const emojiMap = {
   warning: "⚠️",
   memo: "📝",
   rocket: "🚀",
-  heart: "❤️"
+  heart: "❤️",
+  shipit: "🚢"
 };
 
 const headingSizes = {
@@ -51,17 +52,19 @@ const alignFromCell = (cell) => {
 
 export const ImgPlaceholder = ({ alt = "image", w = 96, h = 56, title }) =>
 <span style={{
-  display: "inline-flex", alignItems: "center", gap: 8,
-  padding: "6px 10px",
-  border: "1px dashed var(--line-2)", background: "#fff",
-  verticalAlign: "middle", maxWidth: 260
+  display: "inline-flex", alignItems: "center", gap: 10,
+  padding: "7px 10px",
+  border: "1px solid var(--line-2)", background: "#fff",
+  verticalAlign: "middle", maxWidth: 320
 }}>
-    <span style={{
-    width: Math.min(Number(w) || 32, 160),
-    height: Math.min(Number(h) || 24, 90),
-    display: "inline-block",
-    backgroundImage: "repeating-linear-gradient(45deg, #eef2fa 0 6px, #fff 6px 12px)",
-    border: "1px solid var(--line-2)",
+    <img
+      src="/sample-image.png"
+      alt={alt}
+      style={{
+    width: Math.min(Number(w) || 96, 180),
+    height: Math.min(Number(h) || 66, 125),
+    objectFit: "contain",
+    display: "block",
     flex: "0 0 auto"
   }} />
     <span className="mono" style={{ fontSize: 11, color: "var(--ink-3)", overflowWrap: "anywhere" }}>
@@ -121,7 +124,12 @@ const DiagramBlock = ({ kind, text }) =>
 const NoteBlock = ({ tone = "info", text }) => {
   const map = {
     info: { bg: "#eef5ff", bd: "#9ec5ff", label: "NOTE" },
+    note: { bg: "#eef5ff", bd: "#9ec5ff", label: "NOTE" },
+    tip: { bg: "#ecfdf3", bd: "#8ad9a4", label: "TIP" },
+    important: { bg: "#f4efff", bd: "#b9a3f5", label: "IMPORTANT" },
     warn: { bg: "#fff7df", bd: "#f0c56f", label: "WARNING" },
+    warning: { bg: "#fff7df", bd: "#f0c56f", label: "WARNING" },
+    caution: { bg: "#fff0f3", bd: "#ef9cab", label: "CAUTION" },
     alert: { bg: "#fff0f3", bd: "#ef9cab", label: "ALERT" }
   };
   const c = map[tone] || map.info;
@@ -202,6 +210,10 @@ export function renderInline(text, key = 0, refs = {}, footnotes = {}) {
   { re: /``\s*([^`]+)\s*``/, build: (m) => <InlineCode key={`c2${key}-${k++}`} text={restoreEscapes(m[1])} /> },
   { re: /`([^`]+)`/, build: (m) => <InlineCode key={`c${key}-${k++}`} text={restoreEscapes(m[1])} /> },
   { re: /<u>([\s\S]*?)<\/u>/i, build: (m) => <span key={`u${key}-${k++}`} style={{ textDecoration: "underline" }}>{renderInline(m[1], `${key}-u${k}`, refs, footnotes)}</span> },
+  { re: /<ins>([\s\S]*?)<\/ins>/i, build: (m) => <span key={`ins${key}-${k++}`} style={{ textDecoration: "underline" }}>{renderInline(m[1], `${key}-ins${k}`, refs, footnotes)}</span> },
+  { re: /<sub>([\s\S]*?)<\/sub>/i, build: (m) => <sub key={`sub${key}-${k++}`}>{renderInline(m[1], `${key}-sub${k}`, refs, footnotes)}</sub> },
+  { re: /<sup>([\s\S]*?)<\/sup>/i, build: (m) => <sup key={`sup${key}-${k++}`}>{renderInline(m[1], `${key}-sup${k}`, refs, footnotes)}</sup> },
+  { re: /<a\s+name=["']([^"']+)["']\s*><\/a>/i, build: (m) => <span key={`anchor${key}-${k++}`} className="mono" style={{ color: "var(--ink-3)", fontSize: ".85em" }}>#{m[1]}</span> },
   { re: /<(b|strong)>([\s\S]*?)<\/\1>/i, build: (m) => <strong key={`hb${key}-${k++}`} style={{ fontWeight: 800 }}>{renderInline(m[2], `${key}-hb${k}`, refs, footnotes)}</strong> },
   { re: /<(i|em)>([\s\S]*?)<\/\1>/i, build: (m) => <em key={`hi${key}-${k++}`} style={{ fontStyle: "italic" }}>{renderInline(m[2], `${key}-hi${k}`, refs, footnotes)}</em> },
   { re: /<span\s+style=["'][^"']*color:\s*([^;"']+);?[^"']*["']>([\s\S]*?)<\/span>/i, build: (m) => <span key={`col${key}-${k++}`} style={{ color: m[1].trim() }}>{renderInline(m[2], `${key}-col${k}`, refs, footnotes)}</span> },
@@ -210,15 +222,21 @@ export function renderInline(text, key = 0, refs = {}, footnotes = {}) {
   { re: /<div\s+style=[^>\s]*color:\s*([^;>\s]+);?>([\s\S]*?)<\/div>/i, build: (m) => <span key={`divcolu${key}-${k++}`} style={{ color: m[1].trim(), display: "block" }}>{renderInline(m[2], `${key}-divcolu${k}`, refs, footnotes)}</span> },
   { re: /<font\s+color=["']([^"']+)["']>([\s\S]*?)<\/font>/i, build: (m) => <span key={`font${key}-${k++}`} style={{ color: m[1].trim() }}>{renderInline(m[2], `${key}-font${k}`, refs, footnotes)}</span> },
   { re: /<img\s+[^>]*>/i, build: (m) => <ImgPlaceholder key={`imghtml${key}-${k++}`} alt={getAttr(m[0], "alt") || "image"} w={getAttr(m[0], "width") || 96} h={getAttr(m[0], "height") || 56} title={getAttr(m[0], "title")} /> },
+  { re: /<picture>[\s\S]*?<\/picture>/i, build: () => <ImgPlaceholder key={`picture${key}-${k++}`} alt="picture" w={120} h={84} title="responsive" /> },
   { re: /!\[([^\]]*)\]\(([^)\s]+)(?:\s+["']([^"']+)["'])?(?:\s+=(\d*)x?(\d*)?)?\)/, build: (m) => <ImgPlaceholder key={`i${key}-${k++}`} alt={m[1] || "image"} title={m[3]} w={m[4] || 96} h={m[5] || 56} /> },
   { re: /\[([^\]]+)\]\(([^)\s]+)(?:\s+["']([^"']+)["'])?\)/, build: (m) => <a key={`l${key}-${k++}`} href={m[2]} title={m[3] || ""} onClick={(e) => e.preventDefault()} style={{ color: "var(--blue)", textDecoration: "underline", textUnderlineOffset: 3 }}>{renderInline(m[1], `${key}-l${k}`, refs, footnotes)}</a> },
   { re: /\[([^\]]+)\]\[([^\]]+)\]/, build: (m) => <a key={`rl${key}-${k++}`} href={refs[m[2]] || "#"} onClick={(e) => e.preventDefault()} style={{ color: "var(--blue)", textDecoration: "underline", textUnderlineOffset: 3 }}>{m[1]}</a> },
-  { re: /\*\*([^*]+)\*\*/, build: (m) => <strong key={`b${key}-${k++}`} style={{ fontWeight: 800 }}>{restoreEscapes(m[1])}</strong> },
-  { re: /__([^_]+)__/, build: (m) => <strong key={`b${key}-${k++}`} style={{ fontWeight: 800 }}>{restoreEscapes(m[1])}</strong> },
+  { re: /\*\*\*([^*]+)\*\*\*/, build: (m) => <strong key={`bi${key}-${k++}`} style={{ fontWeight: 800 }}><em style={{ fontStyle: "italic" }}>{restoreEscapes(m[1])}</em></strong> },
+  { re: /___([^_]+)___/, build: (m) => <strong key={`bi${key}-${k++}`} style={{ fontWeight: 800 }}><em style={{ fontStyle: "italic" }}>{restoreEscapes(m[1])}</em></strong> },
+  { re: /\*\*([^*]+)\*\*/, build: (m) => <strong key={`b${key}-${k++}`} style={{ fontWeight: 800 }}>{renderInline(m[1], `${key}-b${k}`, refs, footnotes)}</strong> },
+  { re: /__([^_]+)__/, build: (m) => <strong key={`b${key}-${k++}`} style={{ fontWeight: 800 }}>{renderInline(m[1], `${key}-b${k}`, refs, footnotes)}</strong> },
   { re: /~~([^~]+)~~/, build: (m) => <span key={`s${key}-${k++}`} style={{ textDecoration: "line-through" }}>{restoreEscapes(m[1])}</span> },
+  { re: /(?<!~)~([^~]+)~(?!~)/, build: (m) => <span key={`s1${key}-${k++}`} style={{ textDecoration: "line-through" }}>{restoreEscapes(m[1])}</span> },
   { re: /(?<![*_\w])\*([^*]+)\*(?![*_\w])/, build: (m) => <em key={`it${key}-${k++}`} style={{ fontStyle: "italic" }}>{restoreEscapes(m[1])}</em> },
   { re: /(?<![*_\w])_([^_]+)_(?![*_\w])/, build: (m) => <em key={`it${key}-${k++}`} style={{ fontStyle: "italic" }}>{restoreEscapes(m[1])}</em> },
   { re: /:([a-z0-9_+\-]+):/i, build: (m) => emojiMap[m[1]] ? <span key={`emj${key}-${k++}`} aria-label={m[1]}>{emojiMap[m[1]]}</span> : m[0] },
+  { re: /@[a-zA-Z0-9][\w-]*(?:\/[\w-]+)?/, build: (m) => <span key={`mention${key}-${k++}`} className="mono" style={{ color: "var(--blue)", fontWeight: 700 }}>{m[0]}</span> },
+  { re: /#\d+/, build: (m) => <span key={`issue${key}-${k++}`} className="mono" style={{ color: "var(--blue)", fontWeight: 700 }}>{m[0]}</span> },
   { re: /https?:\/\/[^\s<]+/, build: (m) => <a key={`url${key}-${k++}`} href={m[0]} onClick={(e) => e.preventDefault()} style={{ color: "var(--blue)", textDecoration: "underline", textUnderlineOffset: 3 }}>{m[0]}</a> }];
 
   while (s.length) {
@@ -330,6 +348,20 @@ export function renderMarkdown(src) {
       continue;
     }
 
+    if (m = line.match(/^\s*>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/i)) {
+      flushList();
+      const tone = m[1].toLowerCase();
+      const body = [];
+      i += 1;
+      while (i < lines.length && (m = lines[i].match(/^\s*>\s?(.*)$/))) {
+        body.push(m[1]);
+        i += 1;
+      }
+      i -= 1;
+      blocks.push(<NoteBlock key={`b${blocks.length}`} tone={tone} text={body.join("\n")} />);
+      continue;
+    }
+
     if (/^\s*<details>\s*$/i.test(line)) {
       flushList();
       const body = [];
@@ -345,6 +377,20 @@ export function renderMarkdown(src) {
           <summary style={{ fontWeight: 700, cursor: "pointer" }}>{title}</summary>
           <div style={{ marginTop: 10, color: "var(--ink-2)", lineHeight: 1.7 }}>{renderInline(text, i, refs, footnotes)}</div>
         </details>);
+      continue;
+    }
+
+    if (/^\s*<picture>\s*$/i.test(line)) {
+      flushList();
+      const body = [line];
+      i += 1;
+      while (i < lines.length && !/^\s*<\/picture>\s*$/i.test(lines[i])) {
+        body.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length) body.push(lines[i]);
+      const alt = getAttr(body.join("\n"), "alt") || "picture";
+      blocks.push(<ImgPlaceholder key={`b${blocks.length}`} alt={alt} w={120} h={84} title="responsive" />);
       continue;
     }
 
@@ -443,8 +489,9 @@ export function renderMarkdown(src) {
       blocks.push(<LinkCard key={`b${blocks.length}`} url={line.trim()} />);
       continue;
     }
-    if (line.endsWith("  ") && i + 1 < lines.length) {
-      blocks.push(<p key={`b${blocks.length}`} style={{ margin: "6px 0", fontSize: 16, lineHeight: 1.85 }}>{renderInline(line.trimEnd(), i, refs, footnotes)}<br />{renderInline(lines[i + 1], `${i}-br`, refs, footnotes)}</p>);
+    if ((line.endsWith("  ") || /\\$/.test(line)) && i + 1 < lines.length) {
+      const firstLine = line.endsWith("  ") ? line.trimEnd() : line.replace(/\\$/, "");
+      blocks.push(<p key={`b${blocks.length}`} style={{ margin: "6px 0", fontSize: 16, lineHeight: 1.85 }}>{renderInline(firstLine, i, refs, footnotes)}<br />{renderInline(lines[i + 1], `${i}-br`, refs, footnotes)}</p>);
       i += 1;
       continue;
     }
@@ -480,15 +527,21 @@ export const StaticRender = ({ r, size = "md" }) => {
     case "h6":return <div style={{ fontSize: big ? bigSize : smallSize, fontWeight: weight, letterSpacing: "-.005em" }}>{r.text}</div>;
     case "bold":return <span style={{ fontSize: big ? 22 : 16, fontWeight: 800 }}>{r.text}</span>;
     case "italic":return <span style={{ fontSize: big ? 22 : 16, fontStyle: "italic" }}>{r.text}</span>;
+    case "boldItalic":return <strong style={{ fontSize: big ? 22 : 16, fontWeight: 800 }}><em style={{ fontStyle: "italic" }}>{r.text}</em></strong>;
+    case "nestedBoldItalic":return <strong style={{ fontSize: big ? 22 : 16, fontWeight: 800 }}>{r.before}<em style={{ fontStyle: "italic" }}>{r.em}</em>{r.after}</strong>;
     case "strike":return <span style={{ fontSize: big ? 22 : 16, textDecoration: "line-through" }}>{r.text}</span>;
     case "underline":return <span style={{ fontSize: big ? 22 : 16, textDecoration: "underline" }}>{r.text}</span>;
+    case "sub":return <span style={{ fontSize: big ? 18 : 15 }}>{r.before}<sub>{r.text}</sub>{r.after}</span>;
+    case "sup":return <span style={{ fontSize: big ? 18 : 15 }}>{r.before}<sup>{r.text}</sup>{r.after}</span>;
     case "color":return <span style={{ fontSize: big ? 22 : 16, color: r.color || "red" }}>{r.text}</span>;
     case "paragraph":return <p style={{ margin: 0, fontSize: big ? 18 : 15, lineHeight: 1.8 }}>{r.text}</p>;
     case "code":return <InlineCode text={r.text} />;
     case "block":return <CodeBlock text={r.text || "block"} lang={r.lang} file={r.file} />;
     case "link":return <a href={r.url || "#"} title={r.title || ""} onClick={(e) => e.preventDefault()} style={{ color: "var(--blue)", textDecoration: "underline", textUnderlineOffset: 3, fontSize: big ? 22 : 16 }}>{r.text}</a>;
+    case "anchor":return <span className="mono" style={{ color: "var(--ink-3)", fontSize: big ? 16 : 13 }}>#{r.name}</span>;
     case "linkCard":return <LinkCard url={r.url} />;
     case "image":return <ImgPlaceholder alt={r.alt} title={r.title} w={r.width || 96} />;
+    case "picture":return <ImgPlaceholder alt={r.alt || "picture"} title="responsive" w={120} h={84} />;
     case "ul":return <StaticList kind="ul" items={r.items} big={big} />;
     case "ol":return <StaticList kind="ol" items={r.items} big={big} />;
     case "task":return (
@@ -523,6 +576,8 @@ export const StaticRender = ({ r, size = "md" }) => {
     case "details":return <details open style={{ border: "1px solid var(--line-2)", padding: "10px 12px", background: "#fff", width: "100%" }}><summary style={{ fontWeight: 700 }}>{r.title}</summary><div style={{ marginTop: 10 }}>{r.text}</div></details>;
     case "description":return <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "auto 1fr", gap: "8px 16px", fontSize: big ? 17 : 15 }}><dt style={{ fontWeight: 700 }}>{r.term}</dt><dd style={{ margin: 0, color: "var(--ink-2)" }}>{r.desc}</dd></dl>;
     case "note":return <NoteBlock tone={r.tone} text={r.text} />;
+    case "mention":return <span className="mono" style={{ color: "var(--blue)", fontWeight: 700, fontSize: big ? 18 : 15 }}>{r.text}</span>;
+    case "issue":return <span className="mono" style={{ color: "var(--blue)", fontWeight: 700, fontSize: big ? 18 : 15 }}>{r.text}</span>;
     case "mathInline":return <MathBlock text={r.text} inline />;
     case "mathBlock":return <MathBlock text={r.text} />;
     case "diagram":return <DiagramBlock kind={r.kind} text={r.text} />;
